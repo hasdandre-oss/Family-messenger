@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Family Messenger - Communication Familiale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Écran d'authentification */
+        .auth-screen {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .auth-form.active {
+            display: flex;
+        }
+
+        .auth-form input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .auth-form button {
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .auth-form button:hover {
+            transform: translateY(-2px);
+        }
+
+        .demo-info {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Interface principale */
+        .main-screen {
+            display: flex;
+            width: 1200px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 95vw;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-info {
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-details span {
+            font-weight: bold;
+            display: block;
+        }
+
+        .user-details small {
+            color: #4caf50;
+            font-size: 11px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #fee;
+        }
+
+        .conversations {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .conversation {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 5px;
+        }
+
+        .conversation:hover {
+            background: #e9ecef;
+        }
+
+        .conversation.active {
+            background: #e3f2fd;
+        }
+
+        .conv-icon {
+            font-size: 32px;
+        }
+
+        .conv-info {
+            flex: 1;
+        }
+
+        .conv-name {
+            font-weight: bold;
+        }
+
+        .conv-last-msg {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .conv-divider {
+            padding: 15px 12px 5px;
+            font-size: 12px;
+            color: #999;
+            font-weight: bold;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .member-item:hover {
+            background: #e9ecef;
+        }
+
+        .member-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            margin-left: auto;
+        }
+
+        .member-status.online {
+            background: #4caf50;
+            box-shadow: 0 0 5px #4caf50;
+        }
+
+        /* Zone de chat */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.sent .message-bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message-info {
+            font-size: 11px;
+            margin-top: 5px;
+            margin-left: 10px;
+            color: #999;
+        }
+
+        .typing-indicator {
+            padding: 8px 20px;
+            font-size: 12px;
+            color: #667eea;
+            font-style: italic;
+            min-height: 35px;
+        }
+
+        .message-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input textarea {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            resize: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .message-input textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .message-input button {
+            padding: 0 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .message-input button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar .conv-info, .sidebar .user-details span, .sidebar .user-details small, .sidebar .conv-divider {
+                display: none;
+            }
+            .sidebar .conversation, .sidebar .member-item {
+                justify-content: center;
+            }
+            .member-status {
+                display: none;
+            }
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Écran de connexion -->
+        <div id="authScreen" class="auth-screen">
+            <div class="auth-box">
+                <h1>👨👩👧👦 Family Messenger</h1>
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="showLogin()">Connexion</button>
+                    <button class="tab-btn" onclick="showRegister()">Inscription</button>
+                </div>
+                
+                <div id="loginForm" class="auth-form active">
+                    <input type="text" id="loginUsername" placeholder="Nom d'utilisateur">
+                    <input type="password" id="loginPassword" placeholder="Mot de passe">
+                    <button onclick="login()">Se connecter</button>
+                    <p class="demo-info">💡 Compte démo : demo / demo123</p>
+                    <div id="loginError" class="error-msg"></div>
+                </div>
+                
+                <div id="registerForm" class="auth-form">
+                    <input type="text" id="regFullName" placeholder="Nom complet">
+                    <input type="text" id="regUsername" placeholder="Nom d'utilisateur">
+                    <input type="password" id="regPassword" placeholder="Mot de passe">
+                    <button onclick="register()">Créer mon compte</button>
+                    <div id="registerError" class="error-msg"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interface principale -->
+        <div id="mainScreen" class="main-screen" style="display: none;">
+            <div class="sidebar">
+                <div class="user-info">
+                    <div class="avatar" id="userAvatar">👤</div>
+                    <div class="user-details">
+                        <span id="userFullName"></span>
+                        <small id="userStatus">En ligne</small>
+                    </div>
+                    <button class="logout-btn" onclick="logout()" title="Déconnexion">🚪</button>
+                </div>
+                
+                <div class="conversations">
+                    <div class="conversation active" data-chat="family" onclick="selectChat('family')">
+                        <div class="conv-icon">👨👩👧👦</div>
+                        <div class="conv-info">
+                            <div class="conv-name">Groupe Famille</div>
+                            <div class="conv-last-msg" id="familyLastMsg"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="conv-divider">Membres de la famille</div>
+                    <div id="membersList"></div>
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-header" id="chatHeader">
+                    <h3>Groupe Famille</h3>
+                </div>
+                
+                <div class="messages-container" id="messagesContainer">
+                    <div class="messages" id="messages"></div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator"></div>
+                
+                <div class="message-input">
+                    <textarea id="messageInput" placeholder="Écrivez votre message..." rows="2"></textarea>
+                    <button onclick="sendMessage()">📤 Envoyer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === STOCKAGE LOCAL (IndexedDB simplifié avec localStorage) ===
+        let currentUser = null;
+        let currentChat = 'family';
+        let typingTimeout = null;
+        
+        // Base de données initiale
+        function initDatabase() {
+            if (!localStorage.getItem('family_users')) {
+                const defaultUsers = [
+                    { id: 'user1', username: 'demo', password: btoa('demo123'), fullName: 'Démo Family', isOnline: false, lastSeen: new Date().toISOString() },
+                    { id: 'user2', username: 'maman', password: btoa('maman123'), fullName: 'Sophie Martin', isOnline: false, lastSeen: new Date().toISOString() },
+                    { id: 'user3', username: 'papa', password: btoa('papa123'), fullName: 'Thomas Martin', isOnline: false, lastSeen: new Date().toISOString() }
+                ];
+                localStorage.setItem('family_users', JSON.stringify(defaultUsers));
+            }
+            
+            if (!localStorage.getItem('family_messages')) {
+                const defaultMessages = [
+                    { id: 'msg1', senderId: 'user2', senderName: 'maman', content: 'Bonsoir la famille ! 😊', timestamp: new Date(Date.now() - 3600000).toISOString(), groupId: 'family', read: true },
+                    { id: 'msg2', senderId: 'user3', senderName: 'papa', content: 'Bonsoir ! Comment allez-vous ?', timestamp: new Date(Date.now() - 3000000).toISOString(), groupId: 'family', read: true },
+                    { id: 'msg3', senderId: 'user1', senderName: 'demo', content: 'C\'est génial cette application !', timestamp: new Date(Date.now() - 1800000).toISOString(), groupId: 'family', read: true }
+                ];
+                localStorage.setItem('family_messages', JSON.stringify(defaultMessages));
+            }
+        }
+        
+        // Helper fonctions
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('family_users') || '[]');
+        }
+        
+        function saveUsers(users) {
+            localStorage.setItem('family_users', JSON.stringify(users));
+        }
+        
+        function getMessages() {
+            return JSON.parse(localStorage.getItem('family_messages') || '[]');
+        }
+        
+        function saveMessages(messages) {
+            localStorage.setItem('family_messages', JSON.stringify(messages));
+            updateLastMessagePreview();
+            renderMessages();
+        }
+        
+        function updateLastMessagePreview() {
+            const messages = getMessages();
+            const familyMsg = messages.filter(m => m.groupId === 'family').pop();
+            if (familyMsg) {
+                const preview = familyMsg.content.length > 30 ? familyMsg.content.substring(0, 30) + '...' : familyMsg.content;
+                document.getElementById('familyLastMsg').innerText = preview;
+            }
+        }
+        
+        // Authentification
+        function showLogin() {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+        }
+        
+        function showRegister() {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('loginForm').classList.remove('active');
+        }
+        
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            const users = getUsers();
+            const user = users.find(u => u.username === username);
+            
+            if (!user || atob(user.password) !== password) {
+                document.getElementById('loginError').innerText = 'Identifiants invalides !';
+                return;
+            }
+            
+            currentUser = user;
+            user.isOnline = true;
+            user.lastSeen = new Date().toISOString();
+            saveUsers(users);
+            
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'flex';
+            document.getElementById('userFullName').innerText = user.fullName;
+            document.getElementById('userAvatar').innerText = user.fullName.charAt(0);
+            
+            renderMembers();
+            renderMessages();
+            updateLastMessagePreview();
+            
+            // Simuler des notifications
+            setInterval(checkNewMessages, 5000);
+        }
+        
+        function register() {
+            const fullName = document.getElementById('regFullName').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            
+            if (!fullName || !username || !password) {
+                document.getElementById('registerError').innerText = 'Tous les champs sont requis !';
+                return;
+            }
+            
+            const users = getUsers();
+            if (users.find(u => u.username === username)) {
+                document.getElementById('registerError').innerText = 'Nom d\'utilisateur déjà pris !';
+                return;
+            }
+            
+            const newUser = {
+                id: 'user_' + Date.now(),
+                username: username,
+                password: btoa(password),
+                fullName: fullName,
+                isOnline: true,
+                lastSeen: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            saveUsers(users);
+            
+            // Message de bienvenue
+            const messages = getMessages();
+            messages.push({
+                id: 'welcome_' + Date.now(),
+                senderId: 'system',
+                senderName: 'Système',
+                content: `Bienvenue ${fullName} dans la famille ! 🎉`,
+                timestamp: new Date().toISOString(),
+                groupId: 'family',
+                read: false
+            });
+            saveMessages(messages);
+            
+            currentUser = newUser;
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'flex';
+            document.getElementById('userFullName').innerText = fullName;
+            document.getElementById('userAvatar').innerText = fullName.charAt(0);
+            
+            renderMembers();
+            renderMessages();
+            updateLastMessagePreview();
+        }
+        
+        function logout() {
+            if (currentUser) {
+                const users = getUsers();
+                const user = users.find(u => u.id === currentUser.id);
+                if (user) {
+                    user.isOnline = false;
+                    user.lastSeen = new Date().toISOString();
+                    saveUsers(users);
+                }
+            }
+            currentUser = null;
+            document.getElementById('authScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+        
+        function selectChat(chatId) {
+            currentChat = chatId;
+            document.querySelectorAll('.conversation').forEach(conv => conv.classList.remove('active'));
+            document.querySelector(`[data-chat="${chatId}"]`).classList.add('active');
+            
+            const header = document.getElementById('chatHeader');
+            if (chatId === 'family') {
+                header.innerHTML = '<h3>👨👩👧👦 Groupe Famille</h3>';
+            } else {
+                const member = getUsers().find(u => u.id === chatId);
+                header.innerHTML = `<h3>💬 ${member ? member.fullName : 'Membre'}</h3>`;
+            }
+            
+            renderMessages();
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            
+            if (!content || !currentUser) return;
+            
+            const messages = getMessages();
+            const newMessage = {
+                id: 'msg_' + Date.now(),
+                senderId: currentUser.id,
+                senderName: currentUser.username,
+                content: content,
+                timestamp: new Date().toISOString(),
+                groupId: currentChat === 'family' ? 'family' : null,
+                recipientId: currentChat !== 'family' ? currentChat : null,
+                read: false
+            };
+            
+            messages.push(newMessage);
+            saveMessages(messages);
+            input.value = '';
+            
+            // Simuler une réponse automatique pour la démo
+            if (currentChat !== 'family' && content.toLowerCase().includes('bonjour')) {
+                setTimeout(() => {
+                    const autoReply = {
+                        id: 'reply_' + Date.now(),
+                        senderId: currentChat,
+                        senderName: getUsers().find(u => u.id === currentChat)?.username || 'Membre',
+                        content: `Bonjour ${currentUser.fullName} ! 👋`,
+                        timestamp: new Date().toISOString(),
+                        recipientId: currentUser.id,
+                        groupId: null,
+                        read: false
+                    };
+                    const msgs = getMessages();
+                    msgs.push(autoReply);
+                    saveMessages(msgs);
+                }, 1000);
+            }
+        }
+        
+        function renderMembers() {
+            const users = getUsers();
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = '';
+            
+            users.forEach(user => {
+                if (user.id === currentUser?.id) return;
+                
+                const memberDiv = document.createElement('div');
+                memberDiv.className = 'member-item';
+                memberDiv.onclick = () => selectChat(user.id);
+                memberDiv.innerHTML = `
+                    <div class="conv-icon">${user.fullName.charAt(0)}</div>
+                    <div class="conv-info">
+                        <div class="conv-name">${user.fullName}</div>
+                        <div class="conv-last-msg">@${user.username}</div>
+                    </div>
+                    <div class="member-status ${user.isOnline ? 'online' : ''}"></div>
+                `;
+                membersList.appendChild(memberDiv);
+            });
+        }
+        
+        function renderMessages() {
+            const messagesContainer = document.getElementById('messages');
+            const allMessages = getMessages();
+            
+            let filteredMessages = [];
+            if (currentChat === 'family') {
+                filteredMessages = allMessages.filter(m => m.groupId === 'family');
+            } else {
+                filteredMessages = allMessages.filter(m => 
+                    (m.senderId === currentChat && m.recipientId === currentUser?.id) ||
+                    (m.senderId === currentUser?.id && m.recipientId === currentChat) ||
+                    (m.senderId === currentChat && m.groupId === 'family') ||
+                    (m.senderId === currentUser?.id && m.recipientId === currentChat)
+                );
+            }
+            
+            filteredMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            messagesContainer.innerHTML = '';
+            filteredMessages.forEach(msg => {
+                const isSent = msg.senderId === currentUser?.id;
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+                
+                const time = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const sender = msg.senderId === 'system' ? 'Système' : 
+                              (msg.senderId === currentUser?.id ? 'Vous' : getUsers().find(u => u.id === msg.senderId)?.fullName || msg.senderName);
+                
+                messageDiv.innerHTML = `
+                    <div class="message-bubble">${escapeHtml(msg.content)}</div>
+                    <div class="message-info">${sender} • ${time}</div>
+                `;
+                messagesContainer.appendChild(messageDiv);
+            });
+            
+            // Scroll en bas
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function checkNewMessages() {
+            if (!currentUser) return;
+            const messages = getMessages();
+            const unread = messages.filter(m => 
+                (m.groupId === 'family' || m.recipientId === currentUser.id) && 
+                m.senderId !== currentUser.id && 
+                !m.read
+            );
+            
+            if (unread.length > 0 && document.hidden) {
+                // Notification (si l'API est supportée)
+                if (Notification.permission === 'granted') {
+                    new Notification('Family Messenger', {
+                        body: `${unread.length} nouveau(x) message(s)`,
+                        icon: '👨👩👧👦'
+                    });
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission();
+                }
+            }
+        }
+        
+        // Simuler la saisie
+        document.getElementById('messageInput')?.addEventListener('input', function() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.innerHTML = '✏️ Quelqu\'un est en train d\'écrire...';
+            if (typingTimeout) clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                indicator.innerHTML = '';
+            }, 1500);
+        });
+        
+        // Initialisation
+        initDatabase();
+        
+        // Demander la permission de notification
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>
